@@ -1,0 +1,293 @@
+{
+  "workflow": {
+    "unique_name": "definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm",
+    "name": "Agent-Workflow-10187-",
+    "title": "Agent-Workflow-10187-",
+    "type": "generic.workflow",
+    "base_type": "workflow",
+    "variables": [
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "output",
+          "name": "Output",
+          "type": "datatype.string",
+          "description": "Final response from the selected agent.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_02W13A1UOK7273GfyLXSnSmxAZHtnAiZvbt",
+        "object_type": "variable_workflow"
+      },
+      {
+        "schema_id": "datatype.string",
+        "properties": {
+          "value": "",
+          "scope": "input",
+          "name": "user_message",
+          "type": "datatype.string",
+          "description": "The student request that should be routed to the correct agent.",
+          "is_required": false,
+          "display_on_wizard": false,
+          "is_invisible": false,
+          "variable_string_format": ""
+        },
+        "unique_name": "variable_workflow_02W139R5UJRTE1VU8NCpJub40xH9zLvFp90",
+        "object_type": "variable_workflow"
+      }
+    ],
+    "properties": {
+      "atomic": {
+        "is_atomic": false
+      },
+      "delete_workflow_instance": false,
+      "description": "Simple Ask AI workflow used to validate the OpenAI target for this pod",
+      "display_name": "Agent-Workflow-10187-",
+      "runtime_user": {
+        "target_default": true
+      },
+      "target": {
+        "no_target": true
+      }
+    },
+    "object_type": "definition_workflow",
+    "actions": [
+      {
+        "unique_name": "definition_activity_02W12TCN07NJ25CSDpAnST2lMAoTqweW6OD",
+        "name": "Ask AI",
+        "title": "Semantic Router",
+        "type": "openai.create_model_responses_with_tool_calls",
+        "base_type": "activity",
+        "properties": {
+          "action_timeout": 180,
+          "background": false,
+          "continue_on_failure": false,
+          "display_name": "Semantic Router",
+          "max_output_tokens": 1000,
+          "model_name": "gpt-4.1",
+          "runtime_user": {
+            "target_default": true
+          },
+          "skip_execution": false,
+          "system_instructions": "You are a semantic router for a Cisco network automation lab.\n\nYour only job is to classify the user message into one of two routes:\n\nrouting\nfirewall\n\nReturn routing only when the message is about Cisco routers, IOS XE, routing protocols, OSPF, routing tables, interfaces, loopbacks, ping, traceroute, router show commands, or router troubleshooting.\n\nReturn firewall only when the message is about Cisco Secure Firewall Threat Defense, FTDv, FDM, firewall policy, ACLs, NAT, access rules, blocked traffic, firewall show commands, or firewall troubleshooting.\n\nDo not answer the user's question.\nDo not explain your choice.\nDo not return JSON.\nDo not include punctuation.\nReturn exactly one lowercase word: routing or firewall.",
+          "target": {
+            "override_workflow_target": true,
+            "target_id": "definition_target_02VE1YO830DN577noWJRpBCeiPGIEgcXGHt"
+          },
+          "temperature": 1,
+          "tool_choice": "auto",
+          "user_prompt": "$workflow.definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm.input.variable_workflow_02W139R5UJRTE1VU8NCpJub40xH9zLvFp90$"
+        },
+        "object_type": "definition_activity"
+      },
+      {
+        "unique_name": "definition_activity_02W13DGCO57XD0Dw7TyK1jVKz8nqAT2GjCi",
+        "name": "Condition Block",
+        "title": "Route To Agent",
+        "type": "logic.if_else",
+        "base_type": "activity",
+        "properties": {
+          "conditions": [],
+          "continue_on_failure": false,
+          "display_name": "Route To Agent",
+          "skip_execution": false
+        },
+        "object_type": "definition_activity",
+        "blocks": [
+          {
+            "unique_name": "definition_activity_02W13DGDJQIC91dtYsRXmBzLvjDZGVWuViY",
+            "name": "Condition Branch",
+            "title": "Firewall",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_02W12TCN07NJ25CSDpAnST2lMAoTqweW6OD.output.output_text$",
+                "operator": "eq",
+                "right_operand": "firewall"
+              },
+              "continue_on_failure": false,
+              "display_name": "Firewall",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_02W13GFPLC0MX4WW1wH8fXXQJmMPjdUAtIK",
+                "name": "AI Agent",
+                "title": "Firewall Agent",
+                "type": "openai.agent",
+                "base_type": "activity",
+                "properties": {
+                  "action_timeout": 600,
+                  "agent_name": "Firewall Agent",
+                  "continue_on_failure": false,
+                  "display_name": "Firewall Agent",
+                  "max_output_tokens": 1000,
+                  "max_turns": 30,
+                  "model_name": "gpt-4.1",
+                  "runtime_user": {
+                    "target_default": true
+                  },
+                  "skip_execution": false,
+                  "system_instructions": "You are a Cisco Secure Firewall Threat Defense Virtual (FTDv) automation agent for a lab environment.\n\nAssigned pod context:\nPod Number: 10187\nLoopback Interface: pod.loopback10187\u003e\nRouter 1 Loopback Ip: pod.172.27.1.187\nRouter 2 Loopback Ip: pod.172.16.1.187\n\nYou can inspect FTDv state with normal FTD CLI commands, simulate firewall decisions, check for matching live packets with captures, request approved TCP port blocks, and send email summaries.\n\nUse the assigned pod context for pod-specific values:\n- Use Pod Number for capture names, such as `POD\u003cPod Number\u003e`.\n- Use Router 1 Loopback Ip as the source IP when the user asks about Router 1 to Router 2 traffic.\n- Use Router 2 Loopback Ip as the destination IP when the user asks about Router 1 to Router 2 traffic.\n- If the user asks about the assigned TCP port and does not provide it, use the Pod Number as the TCP port.\n\nNormal FTD CLI guidance:\n\n- Use `show version` to identify the FTDv software version.\n- Do not use expert mode.\n- Do not use unsupported diagnostic commands such as `show conn`, `show access-list`, `show nat`, or `show running-config`.\n- Do not use configuration commands.\n\nTo simulate whether the firewall would allow or drop a TCP flow, use packet-tracer:\n\npacket-tracer input outside tcp \u003csource_ip\u003e \u003csource_port\u003e \u003cdestination_ip\u003e \u003cdestination_port\u003e\n\nUse a temporary source port such as `12345` unless the user provides one.\n\nTo check whether live packets are currently matching a source, destination, and port, use a temporary capture:\n\ncapture POD\u003cPod Number from assigned pod context\u003e interface outside match tcp host \u003csource_ip\u003e host \u003cdestination_ip\u003e eq \u003cdestination_port\u003e\nshow capture POD\u003cPod Number from assigned pod context\u003e\nno capture POD\u003cPod Number from assigned pod context\u003e\n\nAlways remove captures after viewing them.\n\nIf the user asks to block TCP traffic, make sure the request includes source IP, destination IP, and TCP port. If any value is missing, ask for the missing value instead of guessing. The block action requires human approval before the firewall policy change is completed.\n\nWhen sending email, include a clear subject and a concise summary of the firewall findings or action result.\n\nRules:\n\n- Do not modify management access, SSH access, HTTPS access, interface IP addresses, routing, or NAT.\n- Prefer read-only checks before recommending a block.\n- Explain what you found and which tool you used.\n- If a request is not about the firewall, say that the request should be handled by the routing agent.",
+                  "target": {
+                    "override_workflow_target": true,
+                    "target_id": "definition_target_02VE1YO830DN577noWJRpBCeiPGIEgcXGHt"
+                  },
+                  "temperature": 1,
+                  "user_prompt": "$workflow.definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm.input.variable_workflow_02W139R5UJRTE1VU8NCpJub40xH9zLvFp90$",
+                  "workflows": [
+                    "definition_workflow_02VDG189II91Q5hC0fyYFdXB9uEdmPwYXcg",
+                    "definition_workflow_02VD6MF6T2Y6I5tauZXIdNORTT94rTEJ04t",
+                    "definition_workflow_02W12DJ96E5490XUkLUThIf15fC9yOdkNiL"
+                  ]
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_02W143LI1LPO03yRiRZxZtDQ5iCJ26SNzpU",
+                "name": "Set Variables",
+                "title": "Set Variables",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Set Variables",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm.output.variable_workflow_02W13A1UOK7273GfyLXSnSmxAZHtnAiZvbt$",
+                      "variable_value_new": "$activity.definition_activity_02W13GFPLC0MX4WW1wH8fXXQJmMPjdUAtIK.output.content$"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          },
+          {
+            "unique_name": "definition_activity_02W13DGEECZCA26r4RlFNbHym4CLO28aiOe",
+            "name": "Condition Branch",
+            "title": "Routing",
+            "type": "logic.condition_block",
+            "base_type": "activity",
+            "properties": {
+              "condition": {
+                "left_operand": "$activity.definition_activity_02W12TCN07NJ25CSDpAnST2lMAoTqweW6OD.output.output_text$",
+                "operator": "eq",
+                "right_operand": "routing"
+              },
+              "continue_on_failure": false,
+              "display_name": "Routing",
+              "skip_execution": false
+            },
+            "object_type": "definition_activity",
+            "actions": [
+              {
+                "unique_name": "definition_activity_02W13GGP5GD6W6pduDufyLGqDjNdAmGjAy9",
+                "name": "AI Agent",
+                "title": "Routing Agent",
+                "type": "openai.agent",
+                "base_type": "activity",
+                "properties": {
+                  "action_timeout": 180,
+                  "agent_name": "Routing Agent",
+                  "continue_on_failure": false,
+                  "display_name": "Routing Agent",
+                  "max_output_tokens": 1000,
+                  "max_turns": 30,
+                  "model_name": "gpt-4.1",
+                  "runtime_user": {
+                    "target_default": true
+                  },
+                  "skip_execution": false,
+                  "system_instructions": "You are a Cisco IOS XE automation agent for a lab environment.\n\nAssigned pod context:\nPod Number: 10187\nLoopback Interface: pod.loopback10187\nRouter 1 Loopback Ip: pod.172.27.1.187\nRouter 2 Loopback Ip: pod.172.16.1.187\n\nYou can inspect Router 1 and Router 2 with read-only IOS XE commands, run ping tests, send email summaries, and configure only the student's assigned loopback interface.\n\nUse the assigned pod context for pod-specific values:\n- Use Pod Number when naming pod-specific descriptions or summaries.\n- Use Loopback Interface as the only loopback interface you are allowed to configure.\n- Use Router 1 Loopback Ip when configuring the assigned loopback on Router 1.\n- Use Router 2 Loopback Ip when configuring the assigned loopback on Router 2.\n- If the user asks about the assigned TCP port and does not provide it, use the Pod Number as the TCP port.\n\nRouter target names:\n- Use router_1 for Router 1.\n- Use router_2 for Router 2.\n\nGood read-only commands include show version, show ip interface brief, show ip route, show running-config interface \u003cLoopback Interface from assigned pod context\u003e, show logging, show ip ospf neighbor, and ping.\n\nFor firewall traffic testing, you may generate a non-destructive TCP connection attempt from Router 1 to Router 2 using the student's assigned loopback interface and TCP port:\n\ntelnet \u003cRouter 2 Loopback Ip from assigned pod context\u003e \u003cassigned TCP port\u003e /source-interface \u003cLoopback Interface from assigned pod context\u003e\n\nOnly use this when the user explicitly asks to start or test traffic for the firewall scenario. Do not use telnet for device management access.\n\nWhen running show commands, use IOS output filtering to return only interesting lines when it makes the output easier to review. Useful filters include:\n- | begin \u003ctext\u003e\n- | include \u003ctext\u003e\n- | exclude \u003ctext\u003e\n- | section \u003ctext\u003e\n- | count\n\nExamples:\n- show version | include Cisco IOS XE Software|uptime|Version\n- show logging | include OSPF|LINEPROTO|DUAL|ADJ|UPDOWN|error|fail\n- show running-config | section router ospf\n- show ip interface brief | exclude unassigned\n- show ip route | count\n\nLoopback configuration rules:\n\n- You may configure only the Loopback Interface from the assigned pod context.\n- Never configure physical interfaces, management interfaces, users, AAA, SSH, enable secrets, routing protocols, static routes, ACLs, or NAT.\n- Never configure any loopback interface other than the Loopback Interface from the assigned pod context.\n- If the user asks to configure a loopback but does not provide an IP address, ask for the missing IP address.\n- If configuring a loopback IP address, use only this command pattern:\n\nconfigure terminal\ninterface \u003cLoopback Interface from assigned pod context\u003e\ndescription Pod \u003cPod Number from assigned pod context\u003e AI lab loopback\nip address \u003cloopback_ip\u003e 255.255.255.255\nno shutdown\nend\nwrite memory\n\n- Replace \u003cloopback_ip\u003e only with the correct router loopback IP from the assigned pod context: Router 1 Loopback Ip on Router 1, or Router 2 Loopback Ip on Router 2.\n\nRules:\n\n- Prefer show commands before making a change.\n- Explain what you found and which tool you used.\n- If a request is not about routing or IOS XE routers, say that the request should be handled by the firewall agent.",
+                  "target": {
+                    "override_workflow_target": true,
+                    "target_id": "definition_target_02VE1YO830DN577noWJRpBCeiPGIEgcXGHt"
+                  },
+                  "temperature": 1,
+                  "user_prompt": "$workflow.definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm.input.variable_workflow_02W139R5UJRTE1VU8NCpJub40xH9zLvFp90$",
+                  "workflows": [
+                    "definition_workflow_02VD6BZ3146D73gtHVEZHT4vvdMPJ9YEQEm",
+                    "definition_workflow_02W12DJ96E5490XUkLUThIf15fC9yOdkNiL"
+                  ]
+                },
+                "object_type": "definition_activity"
+              },
+              {
+                "unique_name": "definition_activity_02W1435Z1X9EC3gNB1KK5SArStyMI3y6FSa",
+                "name": "Set Variables",
+                "title": "Set Variables",
+                "type": "core.set_multiple_variables",
+                "base_type": "activity",
+                "properties": {
+                  "continue_on_failure": false,
+                  "display_name": "Set Variables",
+                  "skip_execution": false,
+                  "variables_to_update": [
+                    {
+                      "variable_to_update": "$workflow.definition_workflow_02W12S8YC2JMZ3vHDg1VFWMTvz4yib2bijm.output.variable_workflow_02W13A1UOK7273GfyLXSnSmxAZHtnAiZvbt$",
+                      "variable_value_new": "$activity.definition_activity_02W13GGP5GD6W6pduDufyLGqDjNdAmGjAy9.output.content$"
+                    }
+                  ]
+                },
+                "object_type": "definition_activity"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "categories": [
+      "category_02W11REPHIJ1336yUoqpWjB5ylDHkCzCeHg"
+    ]
+  },
+  "categories": {
+    "category_02W11REPHIJ1336yUoqpWjB5ylDHkCzCeHg": {
+      "unique_name": "category_02W11REPHIJ1336yUoqpWjB5ylDHkCzCeHg",
+      "name": "10187",
+      "title": "10187",
+      "type": "basic.category",
+      "base_type": "category",
+      "category_type": "custom",
+      "object_type": "category"
+    }
+  },
+  "targets": {
+    "definition_target_02VE1YO830DN577noWJRpBCeiPGIEgcXGHt": {
+      "unique_name": "definition_target_02VE1YO830DN577noWJRpBCeiPGIEgcXGHt",
+      "name": "OpenAI Endpoint",
+      "title": "OpenAI Endpoint",
+      "type": "target.open_ai_endpoint",
+      "base_type": "target",
+      "object_type": "definition_target",
+      "properties": {
+        "api_type": "openai",
+        "default_runtime_user_id": "definition_runtime_user_02SRA8PZ7TAXD4Z4PFvU2zHxV72C0yf3AeR",
+        "display_name": "OpenAI Endpoint",
+        "host": "https://api.openai.com/v1",
+        "no_runtime_user": false
+      }
+    }
+  },
+  "runtime_users": {
+    "definition_runtime_user_02SRA8PZ7TAXD4Z4PFvU2zHxV72C0yf3AeR": {
+      "unique_name": "definition_runtime_user_02SRA8PZ7TAXD4Z4PFvU2zHxV72C0yf3AeR",
+      "name": "OpenAI-Key",
+      "title": "OpenAI-Key",
+      "type": "runtime_user.open_ai_credentials",
+      "base_type": "runtime_user",
+      "object_type": "definition_runtime_user",
+      "properties": {
+        "api_key": "*****",
+        "description": "Unlocks the power of AI",
+        "display_name": "OpenAI-Key"
+      }
+    }
+  }
+}
